@@ -59,3 +59,14 @@ class HmeClient:
         aliases = [_alias_from(r) for r in records]
         active = sum(1 for a in aliases if a.is_active)
         return aliases, active
+
+    def deactivate(self, anonymous_id: str) -> None:
+        _guard(lambda: self._service.deactivate(anonymous_id))
+
+    def delete(self, anonymous_id: str) -> None:
+        _guard(lambda: self._service.delete(anonymous_id))
+
+    def remove(self, anonymous_id: str) -> None:
+        """Deactivate then delete -- reclaims headroom against the 750 cap."""
+        self.deactivate(anonymous_id)
+        self.delete(anonymous_id)

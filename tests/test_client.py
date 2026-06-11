@@ -98,3 +98,21 @@ def test_list_maps_aliases_and_counts_active():
     assert len(aliases) == 2
     assert active_count == 1
     assert aliases[0].hme == "a@icloud.com"
+
+
+def test_deactivate_delegates_to_service():
+    svc = FakeHmeService()
+    HmeClient(svc).deactivate("anon-1")
+    assert ("deactivate", "anon-1") in svc.calls
+
+
+def test_delete_delegates_to_service():
+    svc = FakeHmeService()
+    HmeClient(svc).delete("anon-1")
+    assert ("delete", "anon-1") in svc.calls
+
+
+def test_remove_deactivates_then_deletes_in_order():
+    svc = FakeHmeService()
+    HmeClient(svc).remove("anon-1")
+    assert svc.calls == [("deactivate", "anon-1"), ("delete", "anon-1")]
