@@ -75,3 +75,29 @@ def test_cmd_list_no_selection_copies_nothing(tmp_path):
     deps, recorded = deps_with(client, pick_alias=lambda aliases: None)
     commands.cmd_list(cfg(tmp_path), deps)
     assert recorded["copied"] == []
+
+
+def test_cmd_new_generates_reserves_and_copies(tmp_path):
+    client = FakeClient(aliases=[], active=10)
+    deps, recorded = deps_with(client, prompt_text=lambda prompt: "Newsletter")
+
+    commands.cmd_new(cfg(tmp_path), deps)
+
+    assert client.reserved == ("candidate@icloud.com", "Newsletter", "")
+    assert recorded["copied"] == ["candidate@icloud.com"]
+    assert any("candidate@icloud.com" in m for m in recorded["messages"])
+
+
+def test_cmd_new_cancelled_note_does_nothing(tmp_path):
+    client = FakeClient(active=10)
+    deps, recorded = deps_with(client, prompt_text=lambda prompt: None)
+    commands.cmd_new(cfg(tmp_path), deps)
+    assert client.reserved is None
+    assert recorded["copied"] == []
+
+
+def test_cmd_new_warns_near_cap(tmp_path):
+    client = FakeClient(aliases=[], active=700)
+    deps, recorded = deps_with(client, prompt_text=lambda prompt: "Note")
+    commands.cmd_new(cfg(tmp_path), deps)
+    assert any("remaining" in m for m in recorded["messages"])

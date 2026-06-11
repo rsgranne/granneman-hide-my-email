@@ -45,3 +45,21 @@ def cmd_list(config: Config, deps: Deps) -> None:
     if selected is not None:
         deps.copy_to_clipboard(selected.hme)
         print(f"Copied {selected.hme} to the clipboard.")
+
+
+def cmd_new(config: Config, deps: Deps) -> None:
+    note = deps.prompt_text("Enter a note for this alias (e.g. the site name)")
+    if not note:
+        return
+    api = deps.authenticate(config)
+    client = deps.make_client(api)
+
+    address = client.generate()
+    alias = client.reserve(address, note, "")
+    deps.copy_to_clipboard(alias.hme)
+
+    _, active = client.list()
+    message = f"Created {alias.hme}\nLabel: {alias.label}\nCopied to the clipboard."
+    if should_warn(active, warn_floor=config.warn_floor, warn_step=config.warn_step):
+        message += "\n\n" + warning_message(active)
+    deps.show_message(message)
