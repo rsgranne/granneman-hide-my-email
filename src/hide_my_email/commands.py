@@ -47,6 +47,20 @@ def cmd_list(config: Config, deps: Deps) -> None:
         print(f"Copied {selected.hme} to the clipboard.")
 
 
+def cmd_rm(config: Config, deps: Deps) -> None:
+    api = deps.authenticate(config)
+    client = deps.make_client(api)
+    aliases, _ = client.list()
+    selected = deps.pick_alias(aliases)
+    if selected is None:
+        return
+    if not deps.confirm(f"Permanently delete {selected.hme} ({selected.label})?"):
+        return
+    client.remove(selected.anonymous_id)
+    _, active = client.list()
+    print(f"Removed {selected.hme}. Now at {count_label(active)}.")
+
+
 def cmd_new(config: Config, deps: Deps) -> None:
     note = deps.prompt_text("Enter a note for this alias (e.g. the site name)")
     if not note:

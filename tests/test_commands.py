@@ -101,3 +101,32 @@ def test_cmd_new_warns_near_cap(tmp_path):
     deps, recorded = deps_with(client, prompt_text=lambda prompt: "Note")
     commands.cmd_new(cfg(tmp_path), deps)
     assert any("remaining" in m for m in recorded["messages"])
+
+
+def test_cmd_rm_confirms_then_removes(tmp_path):
+    target = alias("a@icloud.com", "News")
+    client = FakeClient(aliases=[target], active=272)
+    deps, recorded = deps_with(client, pick_alias=lambda aliases: target,
+                               confirm=lambda message: True)
+
+    commands.cmd_rm(cfg(tmp_path), deps)
+
+    assert client.removed == [target.anonymous_id]
+
+
+def test_cmd_rm_aborts_when_not_confirmed(tmp_path):
+    target = alias("a@icloud.com", "News")
+    client = FakeClient(aliases=[target], active=272)
+    deps, recorded = deps_with(client, pick_alias=lambda aliases: target,
+                               confirm=lambda message: False)
+
+    commands.cmd_rm(cfg(tmp_path), deps)
+
+    assert client.removed == []
+
+
+def test_cmd_rm_no_selection_does_nothing(tmp_path):
+    client = FakeClient(aliases=[alias("a@icloud.com", "News")], active=272)
+    deps, recorded = deps_with(client, pick_alias=lambda aliases: None)
+    commands.cmd_rm(cfg(tmp_path), deps)
+    assert client.removed == []
