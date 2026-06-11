@@ -1,0 +1,41 @@
+from pathlib import Path
+
+import pytest
+
+from hide_my_email.config import Config, ConfigError, load_config
+
+
+def write_config(tmp_path: Path, text: str) -> Path:
+    path = tmp_path / "config.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_loads_apple_id_and_defaults(tmp_path):
+    path = write_config(tmp_path, 'apple_id = "me@example.com"\n')
+    cfg = load_config(path)
+    assert cfg.apple_id == "me@example.com"
+    assert cfg.warn_floor == 500
+    assert cfg.warn_step == 50
+    assert cfg.session_dir == path.parent / "session"
+
+
+def test_overrides_thresholds(tmp_path):
+    path = write_config(
+        tmp_path,
+        'apple_id = "me@example.com"\nwarn_floor = 600\nwarn_step = 25\n',
+    )
+    cfg = load_config(path)
+    assert cfg.warn_floor == 600
+    assert cfg.warn_step == 25
+
+
+def test_missing_file_raises_configerror(tmp_path):
+    with pytest.raises(ConfigError):
+        load_config(tmp_path / "nope.toml")
+
+
+def test_missing_apple_id_raises_configerror(tmp_path):
+    path = write_config(tmp_path, "warn_floor = 500\n")
+    with pytest.raises(ConfigError):
+        load_config(path)
