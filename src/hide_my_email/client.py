@@ -67,6 +67,6 @@ class HmeClient:
         _guard(lambda: self._service.delete(anonymous_id))
 
     def remove(self, anonymous_id: str) -> None:
-        """Deactivate then delete -- reclaims headroom against the 750 cap."""
+        """Deactivate then delete — reclaims headroom against the 750 cap."""
         self.deactivate(anonymous_id)
         self.delete(anonymous_id)
