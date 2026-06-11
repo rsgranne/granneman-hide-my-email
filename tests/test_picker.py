@@ -39,3 +39,38 @@ def test_format_table_includes_label_and_address():
     table = format_table(aliases)
     assert "Newsletter" in table
     assert "a@icloud.com" in table
+
+
+from hide_my_email import picker as picker_mod
+
+
+def test_pick_alias_uses_fzf_when_available(monkeypatch):
+    aliases = [make_alias("a@icloud.com", "News"), make_alias("b@icloud.com", "Shop")]
+    captured = {}
+
+    def fake_run_fzf(lines):
+        captured["lines"] = lines
+        return "Shop\tb@icloud.com"
+
+    monkeypatch.setattr(picker_mod, "_fzf_available", lambda: True)
+    monkeypatch.setattr(picker_mod, "run_fzf", fake_run_fzf)
+
+    selected = picker_mod.pick_alias(aliases)
+    assert selected is aliases[1]
+    assert captured["lines"] == ["News\ta@icloud.com", "Shop\tb@icloud.com"]
+
+
+def test_pick_alias_returns_none_when_fzf_cancelled(monkeypatch):
+    aliases = [make_alias("a@icloud.com", "News")]
+    monkeypatch.setattr(picker_mod, "_fzf_available", lambda: True)
+    monkeypatch.setattr(picker_mod, "run_fzf", lambda lines: None)
+    assert picker_mod.pick_alias(aliases) is None
+
+
+def test_pick_alias_without_fzf_prints_table_and_returns_none(monkeypatch, capsys):
+    aliases = [make_alias("a@icloud.com", "News")]
+    monkeypatch.setattr(picker_mod, "_fzf_available", lambda: False)
+    result = picker_mod.pick_alias(aliases)
+    out = capsys.readouterr().out
+    assert result is None
+    assert "a@icloud.com" in out
