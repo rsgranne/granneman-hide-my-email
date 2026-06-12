@@ -49,19 +49,24 @@ def _fzf_available() -> bool:
 
 # Shown above the list so the keys are discoverable. The note (label) and the
 # address are separated by a 2+ space gap, which is the fzf field delimiter.
-PICKER_HEADER = "↑↓ move • Enter select • Esc cancel • Ctrl-T toggle address search"
+PICKER_HEADER = "↑↓ move • Enter select • Esc cancel • Ctrl-T show/search address"
 
 
 def run_fzf(lines: list[str]) -> str | None:
     proc = subprocess.run(
         [
             "fzf",
+            "--layout=reverse",     # list reads top-to-bottom (A at top)
             "--delimiter=\\s{2,}",  # split note / address on the 2+ space gap
-            "--nth=1",              # search the note (label) only, by default
+            # By default show and search the note (label) only. Ctrl-T rotates
+            # both display (--with-nth) and search (--nth) to include the
+            # address (1.. = all fields), and back again. Options for change-*
+            # are separated by "|".
+            "--with-nth=1",
+            "--nth=1",
             "--header=" + PICKER_HEADER,
             "--header-first",
-            # Ctrl-T toggles note-only (1) <-> note+address (1..) search.
-            "--bind=ctrl-t:change-nth(1.. 1)",
+            "--bind=ctrl-t:change-nth(1..|1)+change-with-nth(1..|1)",
             # Emacs kill-line. (fzf's default Ctrl-K is "up"; Ctrl-P/Ctrl-N and
             # the arrows still navigate, so nothing is lost.) Ctrl-A/E/U are
             # already Emacs-correct fzf defaults and left untouched.

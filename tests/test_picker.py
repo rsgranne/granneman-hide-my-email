@@ -96,10 +96,15 @@ def test_run_fzf_searches_note_by_default_with_toggle_and_header(monkeypatch):
 
     args = captured["args"]
     assert args[0] == "fzf"
-    assert "--nth=1" in args                                   # note-only by default
+    assert "--nth=1" in args                                   # search note by default
+    assert "--with-nth=1" in args                              # display note by default
+    assert "--layout=reverse" in args                          # A at top, not reversed
     assert any(a.startswith("--delimiter=") for a in args)     # field split present
     assert any(a.startswith("--header=") for a in args)        # help line present
-    assert any("ctrl-t:change-nth" in a for a in args)         # toggle on Ctrl-T
+    # Ctrl-T toggles both display and search of the address, options split by "|".
+    toggle = next(a for a in args if a.startswith("--bind=ctrl-t:"))
+    assert "change-nth(1..|1)" in toggle
+    assert "change-with-nth(1..|1)" in toggle
     assert not any(a.startswith("--bind=ctrl-e") for a in args)  # Ctrl-E left as end-of-line
     assert any("ctrl-k:kill-line" in a for a in args)          # Emacs kill-line
     assert result == "News  a@icloud.com"
