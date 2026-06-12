@@ -99,7 +99,9 @@ def test_run_fzf_searches_note_by_default_with_toggle_and_header(monkeypatch):
     assert "--nth=1" in args                                   # note-only by default
     assert any(a.startswith("--delimiter=") for a in args)     # field split present
     assert any(a.startswith("--header=") for a in args)        # help line present
-    assert any("change-nth" in a for a in args)                # in-TUI toggle bound
+    assert any("ctrl-t:change-nth" in a for a in args)         # toggle on Ctrl-T
+    assert not any(a.startswith("--bind=ctrl-e") for a in args)  # Ctrl-E left as end-of-line
+    assert any("ctrl-k:kill-line" in a for a in args)          # Emacs kill-line
     assert result == "News  a@icloud.com"
 
 
