@@ -1,0 +1,64 @@
+# hme — Hide My Email from the command line
+
+`hme` creates, lists, and removes iCloud+ "Hide My Email" aliases without digging
+through System Settings. It talks to the same private iCloud service that
+iCloud.com's settings page uses (via [pyicloud](https://github.com/picklepete/pyicloud)),
+so it keeps working across macOS releases — there's no UI to break.
+
+## Requirements
+
+- macOS with an **iCloud+** subscription (Hide My Email requires iCloud+).
+- [`uv`](https://docs.astral.sh/uv/) — `brew install uv`.
+- [`fzf`](https://github.com/junegunn/fzf) (optional, for the fuzzy picker) — `brew install fzf`. Without it, `hme list` prints a plain table.
+
+## Install
+
+```bash
+brew install uv          # once, if you don't have it
+uv tool install ~/bin/hide-my-email
+```
+
+This exposes `hme` as a normal command. Update later with
+`uv tool upgrade hide-my-email`.
+
+## Configure
+
+Create `~/.config/hide-my-email/config.toml`:
+
+```toml
+apple_id = "you@example.com"
+
+# Optional — when to start warning about the 750-alias cap:
+# warn_floor = 500   # start warning at this many active aliases
+# warn_step  = 50    # warn each time you cross this step at/above the floor
+```
+
+Your Apple ID **password is never stored in this file** — on first run `hme`
+prompts for it and saves it in the macOS Keychain. The first command also pops a
+dialog for a 6-digit two-factor code; after that the session is trusted for about
+two months before it asks again.
+
+## Commands
+
+| Command | What it does |
+|------------|------------------------------------------------------------------------|
+| `hme new` | Prompts for a note, creates a new alias labelled with it, and copies the address to the clipboard. |
+| `hme list` | Shows your count (`N / 750`) and opens a fuzzy picker (type to filter by label or address; Enter copies the selected address). Falls back to a printed table if `fzf` isn't installed. |
+| `hme rm` | Pick an alias, confirm, and deactivate-then-delete it to reclaim headroom against the 750-alias cap. |
+| `hme open` | Break-glass fallback: quits System Settings and opens the iCloud settings page, leaving you one click from Hide My Email. Needs no login. |
+
+## Capacity
+
+Apple caps you at **750** Hide My Email addresses. `hme` shows `N / 750` on every
+`new` and `list`, and `hme new` warns as you approach the cap (configurable via
+`warn_floor` / `warn_step`). Use `hme rm` to prune unused aliases.
+
+## Notes
+
+- The iCloud Hide My Email endpoints are unofficial and unsupported by Apple.
+  `hme` never retries aggressively — at most one retry on a transient failure — to
+  stay well clear of any abuse heuristics. If the web path ever fails, `hme open`
+  gets you to the native UI.
+- No special macOS privacy permissions are required: the `new` / `list` / `rm`
+  commands talk to iCloud over HTTPS, and `hme open` uses only `killall` + `open`
+  (no UI scripting, no Accessibility or Automation permission).
