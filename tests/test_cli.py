@@ -17,6 +17,12 @@ def test_ls_is_an_alias_for_list():
     assert cli._COMMANDS[args.command] is cli.cmd_list
 
 
+def test_help_renders_alias_with_comma():
+    help_text = cli.build_parser().format_help()
+    assert "list, ls" in help_text
+    assert "list (ls)" not in help_text
+
+
 def test_main_dispatches_to_command(monkeypatch):
     called = {}
     monkeypatch.setattr(cli, "load_config", lambda: object())

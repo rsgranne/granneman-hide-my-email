@@ -1,4 +1,5 @@
 import argparse
+import re
 import sys
 
 from hide_my_email.auth import AuthError
@@ -33,6 +34,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.add_parser("rm", help="Deactivate-and-delete an alias to reclaim a slot")
     sub.add_parser("open", help="Open iCloud settings (break-glass fallback)")
+
+    # argparse renders aliases as "list (ls)"; show the more common "list, ls".
+    for choice in sub._choices_actions:
+        if choice.metavar:
+            choice.metavar = re.sub(r" \(([^)]+)\)$", r", \1", choice.metavar)
     return parser
 
 
