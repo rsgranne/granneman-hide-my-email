@@ -79,6 +79,39 @@ def test_pick_alias_uses_fzf_when_available(monkeypatch):
     assert captured["lines"] == ["News  a@icloud.com", "Shop  b@icloud.com"]
 
 
+def test_run_fzf_searches_note_by_default_with_toggle_and_header(monkeypatch):
+    captured = {}
+
+    class FakeProc:
+        returncode = 0
+        stdout = "News  a@icloud.com\n"
+
+    def fake_run(args, **kwargs):
+        captured["args"] = args
+        captured["input"] = kwargs.get("input")
+        return FakeProc()
+
+    monkeypatch.setattr(picker_mod.subprocess, "run", fake_run)
+    result = picker_mod.run_fzf(["News  a@icloud.com"])
+
+    args = captured["args"]
+    assert args[0] == "fzf"
+    assert "--nth=1" in args                                   # note-only by default
+    assert any(a.startswith("--delimiter=") for a in args)     # field split present
+    assert any(a.startswith("--header=") for a in args)        # help line present
+    assert any("change-nth" in a for a in args)                # in-TUI toggle bound
+    assert result == "News  a@icloud.com"
+
+
+def test_run_fzf_returns_none_on_cancel(monkeypatch):
+    class FakeProc:
+        returncode = 130  # Esc / Ctrl-C
+        stdout = ""
+
+    monkeypatch.setattr(picker_mod.subprocess, "run", lambda *a, **k: FakeProc())
+    assert picker_mod.run_fzf(["News  a@icloud.com"]) is None
+
+
 def test_pick_alias_returns_none_when_fzf_cancelled(monkeypatch):
     aliases = [make_alias("a@icloud.com", "News")]
     monkeypatch.setattr(picker_mod, "_fzf_available", lambda: True)

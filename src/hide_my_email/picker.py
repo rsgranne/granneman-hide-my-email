@@ -47,14 +47,28 @@ def _fzf_available() -> bool:
     return shutil.which("fzf") is not None
 
 
+# Shown above the list so the keys are discoverable. The note (label) and the
+# address are separated by a 2+ space gap, which is the fzf field delimiter.
+PICKER_HEADER = "↑↓ move • Enter select • Esc cancel • Ctrl-E toggle address search"
+
+
 def run_fzf(lines: list[str]) -> str | None:
     proc = subprocess.run(
-        ["fzf", "--prompt=alias> "],
+        [
+            "fzf",
+            "--delimiter=\\s{2,}",  # split note / address on the 2+ space gap
+            "--nth=1",              # search the note (label) only, by default
+            "--header=" + PICKER_HEADER,
+            "--header-first",
+            # Ctrl-E toggles between note-only (1) and note+address (1..) search.
+            "--bind=ctrl-e:change-nth(1.. 1)",
+            "--prompt=alias> ",
+        ],
         input="\n".join(lines),
         capture_output=True,
         text=True,
     )
-    if proc.returncode != 0:  # 130 = user pressed Esc / Ctrl-C
+    if proc.returncode != 0:  # 130 = user pressed Esc / Ctrl-C / Ctrl-G
         return None
     return proc.stdout.strip() or None
 
