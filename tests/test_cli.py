@@ -10,6 +10,13 @@ def test_build_parser_has_all_subcommands():
         assert args.command == sub
 
 
+def test_ls_is_an_alias_for_list():
+    parser = cli.build_parser()
+    args = parser.parse_args(["ls"])
+    # argparse reports the alias used; it must route to the list handler.
+    assert cli._COMMANDS[args.command] is cli.cmd_list
+
+
 def test_main_dispatches_to_command(monkeypatch):
     called = {}
     monkeypatch.setattr(cli, "load_config", lambda: object())

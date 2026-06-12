@@ -57,6 +57,8 @@ def run_fzf(lines: list[str]) -> str | None:
         [
             "fzf",
             "--layout=reverse",     # list reads top-to-bottom (A at top)
+            "--no-sort",            # keep the incoming (note-sorted) order; don't
+                                    # re-rank on Ctrl-T or while typing
             "--delimiter=\\s{2,}",  # split note / address on the 2+ space gap
             # By default show and search the note (label) only. Ctrl-T rotates
             # both display (--with-nth) and search (--nth) to include the

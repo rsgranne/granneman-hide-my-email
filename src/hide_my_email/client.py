@@ -57,6 +57,10 @@ class HmeClient:
     def list(self) -> tuple[list[Alias], int]:
         records = _guard(lambda: list(iter(self._service)))
         aliases = [_alias_from(r) for r in records]
+        # Sort by note (then address) so the order is stable and aliases that
+        # share a label sit together. The picker runs fzf with --no-sort, so
+        # this is the order the user actually sees.
+        aliases.sort(key=lambda a: (a.label.lower(), a.hme.lower()))
         active = sum(1 for a in aliases if a.is_active)
         return aliases, active
 

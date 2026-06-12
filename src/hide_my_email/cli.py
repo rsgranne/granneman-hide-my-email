@@ -12,7 +12,13 @@ from hide_my_email.commands import (
 )
 from hide_my_email.config import ConfigError, load_config
 
-_COMMANDS = {"new": cmd_new, "list": cmd_list, "rm": cmd_rm, "open": cmd_open}
+_COMMANDS = {
+    "new": cmd_new,
+    "list": cmd_list,
+    "ls": cmd_list,  # ls is an alias for list
+    "rm": cmd_rm,
+    "open": cmd_open,
+}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,7 +27,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("new", help="Create a new alias and copy it to the clipboard")
-    sub.add_parser("list", help="List aliases (fzf picker) and copy a selection")
+    sub.add_parser(
+        "list", aliases=["ls"],
+        help="List aliases (fzf picker) and copy a selection",
+    )
     sub.add_parser("rm", help="Deactivate-and-delete an alias to reclaim a slot")
     sub.add_parser("open", help="Open iCloud settings (break-glass fallback)")
     return parser

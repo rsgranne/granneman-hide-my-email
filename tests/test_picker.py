@@ -99,6 +99,7 @@ def test_run_fzf_searches_note_by_default_with_toggle_and_header(monkeypatch):
     assert "--nth=1" in args                                   # search note by default
     assert "--with-nth=1" in args                              # display note by default
     assert "--layout=reverse" in args                          # A at top, not reversed
+    assert "--no-sort" in args                                 # stable order, no re-ranking
     assert any(a.startswith("--delimiter=") for a in args)     # field split present
     assert any(a.startswith("--header=") for a in args)        # help line present
     # Ctrl-T toggles both display and search of the address, options split by "|".

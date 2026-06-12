@@ -5,6 +5,7 @@ from hide_my_email import auth, dialogs, sysopen
 from hide_my_email.capacity import count_label, should_warn, warning_message
 from hide_my_email.config import Config
 from hide_my_email.picker import pick_alias
+from hide_my_email.spinner import Spinner
 
 
 @dataclass
@@ -37,9 +38,10 @@ def cmd_open(config: Config, deps: Deps) -> None:
 
 
 def cmd_list(config: Config, deps: Deps) -> None:
-    api = deps.authenticate(config)
-    client = deps.make_client(api)
-    aliases, active = client.list()
+    with Spinner():
+        api = deps.authenticate(config)
+        client = deps.make_client(api)
+        aliases, active = client.list()
     print(count_label(active))
     selected = deps.pick_alias(aliases)
     if selected is not None:
@@ -48,16 +50,18 @@ def cmd_list(config: Config, deps: Deps) -> None:
 
 
 def cmd_rm(config: Config, deps: Deps) -> None:
-    api = deps.authenticate(config)
-    client = deps.make_client(api)
-    aliases, _ = client.list()
+    with Spinner():
+        api = deps.authenticate(config)
+        client = deps.make_client(api)
+        aliases, _ = client.list()
     selected = deps.pick_alias(aliases)
     if selected is None:
         return
     if not deps.confirm(f"Permanently delete {selected.hme} ({selected.label})?"):
         return
-    client.remove(selected.anonymous_id)
-    _, active = client.list()
+    with Spinner(("Deactivating", "Deleting", "Reclaiming your slot")):
+        client.remove(selected.anonymous_id)
+        _, active = client.list()
     print(f"Removed {selected.hme}. Now at {count_label(active)}.")
 
 
@@ -65,14 +69,14 @@ def cmd_new(config: Config, deps: Deps) -> None:
     note = deps.prompt_text("Enter a note for this alias (e.g. the site name)")
     if not note:
         return
-    api = deps.authenticate(config)
-    client = deps.make_client(api)
+    with Spinner(("Reaching out to iCloud", "Reserving your new alias", "Cogitating")):
+        api = deps.authenticate(config)
+        client = deps.make_client(api)
+        address = client.generate()
+        alias = client.reserve(address, note, "")
+        deps.copy_to_clipboard(alias.hme)
+        _, active = client.list()
 
-    address = client.generate()
-    alias = client.reserve(address, note, "")
-    deps.copy_to_clipboard(alias.hme)
-
-    _, active = client.list()
     message = f"Created {alias.hme}\nLabel: {alias.label}\nCopied to the clipboard."
     if should_warn(active, warn_floor=config.warn_floor, warn_step=config.warn_step):
         message += "\n\n" + warning_message(active)
