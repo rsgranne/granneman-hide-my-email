@@ -16,22 +16,41 @@ def make_alias(hme, label, active=True):
     )
 
 
-def test_picker_lines_are_label_tab_address():
+def test_picker_lines_show_label_and_address():
     aliases = [make_alias("a@icloud.com", "Newsletter")]
     lines = format_picker_lines(aliases)
-    assert lines == ["Newsletter\ta@icloud.com"]
+    assert lines == ["Newsletter  a@icloud.com"]
+    assert "\t" not in lines[0]
+
+
+def test_picker_lines_distinguish_duplicate_labels():
+    # Two aliases sharing a label must be tellable apart by their addresses.
+    aliases = [
+        make_alias("tarsus-probate0n@icloud.com", "pensies.com"),
+        make_alias("beach_edgings.0i@icloud.com", "pensies.com"),
+    ]
+    lines = format_picker_lines(aliases)
+    assert "tarsus-probate0n@icloud.com" in lines[0]
+    assert "beach_edgings.0i@icloud.com" in lines[1]
+    assert lines[0] != lines[1]
 
 
 def test_parse_selection_matches_by_address():
     aliases = [make_alias("a@icloud.com", "News"), make_alias("b@icloud.com", "Shop")]
-    selected = parse_picker_selection("Shop\tb@icloud.com", aliases)
+    selected = parse_picker_selection("Shop  b@icloud.com", aliases)
     assert selected is aliases[1]
+
+
+def test_parse_selection_handles_spaced_labels():
+    aliases = [make_alias("a@icloud.com", "Newsletter signup")]
+    selected = parse_picker_selection("Newsletter signup  a@icloud.com", aliases)
+    assert selected is aliases[0]
 
 
 def test_parse_selection_returns_none_for_no_match():
     aliases = [make_alias("a@icloud.com", "News")]
     assert parse_picker_selection("", aliases) is None
-    assert parse_picker_selection("Ghost\tz@icloud.com", aliases) is None
+    assert parse_picker_selection("Ghost  z@icloud.com", aliases) is None
 
 
 def test_format_table_includes_label_and_address():
@@ -50,14 +69,14 @@ def test_pick_alias_uses_fzf_when_available(monkeypatch):
 
     def fake_run_fzf(lines):
         captured["lines"] = lines
-        return "Shop\tb@icloud.com"
+        return "Shop  b@icloud.com"
 
     monkeypatch.setattr(picker_mod, "_fzf_available", lambda: True)
     monkeypatch.setattr(picker_mod, "run_fzf", fake_run_fzf)
 
     selected = picker_mod.pick_alias(aliases)
     assert selected is aliases[1]
-    assert captured["lines"] == ["News\ta@icloud.com", "Shop\tb@icloud.com"]
+    assert captured["lines"] == ["News  a@icloud.com", "Shop  b@icloud.com"]
 
 
 def test_pick_alias_returns_none_when_fzf_cancelled(monkeypatch):

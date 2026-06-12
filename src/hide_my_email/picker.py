@@ -12,15 +12,25 @@ class Alias:
     is_active: bool
 
 
+def _aligned_rows(aliases: list[Alias]) -> list[str]:
+    """Label-padded rows so the address column lines up: "label  address"."""
+    width = max((len(a.label) for a in aliases), default=0)
+    return [f"{a.label:<{width}}  {a.hme}" for a in aliases]
+
+
 def format_picker_lines(aliases: list[Alias]) -> list[str]:
-    return [f"{a.label}\t{a.hme}" for a in aliases]
+    # Show the address alongside the label so aliases that share a label
+    # (e.g. two "pensies.com") can be told apart in the picker.
+    return _aligned_rows(aliases)
 
 
 def parse_picker_selection(line: str, aliases: list[Alias]) -> Alias | None:
     line = line.strip()
     if not line:
         return None
-    address = line.rsplit("\t", 1)[-1]
+    # The address is always the last whitespace-separated token (addresses
+    # never contain spaces; labels may), so this is robust to spaced labels.
+    address = line.split()[-1]
     for alias in aliases:
         if alias.hme == address:
             return alias
@@ -30,9 +40,7 @@ def parse_picker_selection(line: str, aliases: list[Alias]) -> Alias | None:
 def format_table(aliases: list[Alias]) -> str:
     if not aliases:
         return "(no aliases)"
-    width = max(len(a.label) for a in aliases)
-    rows = [f"{a.label:<{width}}  {a.hme}" for a in aliases]
-    return "\n".join(rows)
+    return "\n".join(_aligned_rows(aliases))
 
 
 def _fzf_available() -> bool:
@@ -41,7 +49,7 @@ def _fzf_available() -> bool:
 
 def run_fzf(lines: list[str]) -> str | None:
     proc = subprocess.run(
-        ["fzf", "--with-nth=1", "--delimiter=\t", "--prompt=alias> "],
+        ["fzf", "--prompt=alias> "],
         input="\n".join(lines),
         capture_output=True,
         text=True,
