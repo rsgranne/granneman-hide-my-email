@@ -38,11 +38,28 @@ prompts for it and saves it in the macOS Keychain. The first command also pops a
 dialog for a 6-digit two-factor code; after that the session is trusted for about
 two months before it asks again.
 
+## Setting up on a new Mac (bare metal)
+
+The **code** travels with the `~/bin` repo, but the **config and credentials do
+not** — they live in `~/.config` and the macOS Keychain. On a clean machine:
+
+1. **Prerequisites** — an iCloud+ subscription, then `brew install uv fzf`
+   (`fzf` is optional; without it `hme list` prints a plain table).
+2. **Clone the repo** so `~/bin/hide-my-email/` exists (part of `granne-bin`).
+3. **Install** — `uv tool install ~/bin/hide-my-email`, and make sure
+   `~/.local/bin` is on your PATH.
+4. **Recreate the config** — `~/.config/hide-my-email/config.toml` with your
+   `apple_id` (see [Configure](#configure) above). This file is not in the repo.
+5. **Re-authenticate** — the first command prompts for your Apple ID password
+   (stored in the Keychain under service `hide-my-email`) and a 6-digit 2FA
+   code. Migration Assistant carries the Keychain entry over; a truly clean
+   install means re-entering both.
+
 ## Commands
 
 | Command | What it does |
 |------------|------------------------------------------------------------------------|
-| `hme new` | Prompts for a note, creates a new alias labelled with it, and copies the address to the clipboard. |
+| `hme new` | Prompts for the site's domain name, creates a new alias labelled with it, and copies the address to the clipboard. |
 | `hme list` | Shows your count (`N / 750`) and opens a fuzzy picker (type to filter by label or address; Enter copies the selected address). Falls back to a printed table if `fzf` isn't installed. |
 | `hme rm` | Pick an alias, confirm, and deactivate-then-delete it to reclaim headroom against the 750-alias cap. |
 | `hme open` | Break-glass fallback: quits System Settings and opens the iCloud settings page, leaving you one click from Hide My Email. Needs no login. |
