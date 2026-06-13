@@ -5,6 +5,14 @@ through System Settings. It talks to the same private iCloud service that
 iCloud.com's settings page uses (via [pyicloud](https://github.com/picklepete/pyicloud)),
 so it keeps working across macOS releases — there's no UI to break.
 
+## How this was built
+
+This tool was “vibe coded,” so it was built in close collaboration with an AI coding assistant (Claude Code). That label undersells the reality, though. Every design decision, behavior, edge case, naming choice, & line of the public interface was driven, reviewed, tested, & signed off by me. I treated the AI as a power tool; I was the one holding it & directing how it did its work.
+
+If software built this way bothers you, that’s a completely legitimate position, & you should not use this tool. There are other Hide My Email tools out there.
+
+One ground rule for the issue tracker: real bug reports & thoughtful pull requests are genuinely welcome. Issues whose only purpose is to object to the use of AI will be closed without comment.
+
 ## Requirements
 
 - macOS with an **iCloud+** subscription (Hide My Email requires iCloud+).
