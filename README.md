@@ -23,7 +23,12 @@ This exposes `hme` as a normal command. Update later with
 
 ## Configure
 
-Create `~/.config/hide-my-email/config.toml`:
+You don't have to create the config file by hand. The first time you run a
+command that needs it, `hme` prompts for your Apple ID and writes
+`~/.config/hide-my-email/config.toml` for you. To (re)create it on demand — say
+the file got deleted — run `hme init`.
+
+If you'd rather write it yourself, the format is:
 
 ```toml
 apple_id = "you@example.com"
@@ -48,8 +53,9 @@ not** — they live in `~/.config` and the macOS Keychain. On a clean machine:
 2. **Clone the repo** so `~/bin/hide-my-email/` exists (part of `granne-bin`).
 3. **Install** — `uv tool install ~/bin/hide-my-email`, and make sure
    `~/.local/bin` is on your PATH.
-4. **Recreate the config** — `~/.config/hide-my-email/config.toml` with your
-   `apple_id` (see [Configure](#configure) above). This file is not in the repo.
+4. **Create the config** — just run `hme new` (or `hme init`); it prompts for
+   your Apple ID and writes `~/.config/hide-my-email/config.toml`. This file is
+   not in the repo, so it has to be recreated on each machine.
 5. **Re-authenticate** — the first command prompts for your Apple ID password
    (stored in the Keychain under service `hide-my-email`) and a 6-digit 2FA
    code. Migration Assistant carries the Keychain entry over; a truly clean
@@ -63,6 +69,7 @@ not** — they live in `~/.config` and the macOS Keychain. On a clean machine:
 | `hme list` | Shows your count (`N / 750`) and opens a fuzzy picker (type to filter by label or address; Enter copies the selected address). Falls back to a printed table if `fzf` isn't installed. |
 | `hme rm` | Pick an alias, confirm, and deactivate-then-delete it to reclaim headroom against the 750-alias cap. |
 | `hme open` | Break-glass fallback: quits System Settings and opens the iCloud settings page, leaving you one click from Hide My Email. Needs no login. |
+| `hme init` | Prompts for your Apple ID and writes the config file. Runs automatically on first use; use it directly to recreate a lost config. |
 
 ## Capacity
 

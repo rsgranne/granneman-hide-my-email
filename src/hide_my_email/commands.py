@@ -1,9 +1,10 @@
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable
 
 from hide_my_email import auth, dialogs, sysopen
 from hide_my_email.capacity import count_label, should_warn, warning_message
-from hide_my_email.config import Config
+from hide_my_email.config import DEFAULT_CONFIG_PATH, Config, write_config
 from hide_my_email.picker import pick_alias
 from hide_my_email.spinner import Spinner
 
@@ -30,6 +31,28 @@ def default_deps() -> Deps:
         copy_to_clipboard=dialogs.copy_to_clipboard,
         pick_alias=pick_alias,
         open_icloud_settings=sysopen.open_icloud_settings,
+    )
+
+
+def create_config_interactively(deps: Deps, *, path: Path = DEFAULT_CONFIG_PATH):
+    """Prompt for an Apple ID and write a fresh config; return the path or None."""
+    apple_id = deps.prompt_text("Enter your Apple ID (e.g. you@icloud.com)")
+    if not apple_id:
+        return None
+    return write_config(apple_id, path)
+
+
+def cmd_init(deps: Deps, *, path: Path = DEFAULT_CONFIG_PATH) -> None:
+    if path.exists() and not deps.confirm(
+        f"A config already exists at {path}. Replace it?"
+    ):
+        return
+    created = create_config_interactively(deps, path=path)
+    if created is None:
+        return
+    deps.show_message(
+        f"Saved your Apple ID to {created}.\n"
+        "Run `hme new` to create your first alias."
     )
 
 

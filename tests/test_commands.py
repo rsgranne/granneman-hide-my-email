@@ -130,3 +130,64 @@ def test_cmd_rm_no_selection_does_nothing(tmp_path):
     deps, recorded = deps_with(client, pick_alias=lambda aliases: None)
     commands.cmd_rm(cfg(tmp_path), deps)
     assert client.removed == []
+
+
+def test_create_config_interactively_writes_from_prompt(tmp_path):
+    path = tmp_path / "config.toml"
+    deps, _ = deps_with(FakeClient(), prompt_text=lambda prompt: "me@icloud.com")
+
+    returned = commands.create_config_interactively(deps, path=path)
+
+    assert returned == path
+    assert 'apple_id = "me@icloud.com"' in path.read_text(encoding="utf-8")
+
+
+def test_create_config_interactively_aborts_on_blank(tmp_path):
+    path = tmp_path / "config.toml"
+    deps, _ = deps_with(FakeClient(), prompt_text=lambda prompt: None)
+
+    returned = commands.create_config_interactively(deps, path=path)
+
+    assert returned is None
+    assert not path.exists()
+
+
+def test_cmd_init_writes_config_when_absent(tmp_path):
+    path = tmp_path / "config.toml"
+    deps, recorded = deps_with(FakeClient(), prompt_text=lambda prompt: "me@icloud.com")
+
+    commands.cmd_init(deps, path=path)
+
+    assert 'apple_id = "me@icloud.com"' in path.read_text(encoding="utf-8")
+    assert any("me@icloud.com" in m or str(path) in m for m in recorded["messages"])
+
+
+def test_cmd_init_confirms_before_overwriting_existing(tmp_path):
+    path = tmp_path / "config.toml"
+    path.write_text('apple_id = "old@icloud.com"\n', encoding="utf-8")
+    prompted = []
+    deps, _ = deps_with(
+        FakeClient(),
+        confirm=lambda message: False,
+        prompt_text=lambda prompt: prompted.append(prompt) or "new@icloud.com",
+    )
+
+    commands.cmd_init(deps, path=path)
+
+    # Declined the overwrite: file untouched and we never asked for an Apple ID.
+    assert path.read_text(encoding="utf-8") == 'apple_id = "old@icloud.com"\n'
+    assert prompted == []
+
+
+def test_cmd_init_overwrites_when_confirmed(tmp_path):
+    path = tmp_path / "config.toml"
+    path.write_text('apple_id = "old@icloud.com"\n', encoding="utf-8")
+    deps, _ = deps_with(
+        FakeClient(),
+        confirm=lambda message: True,
+        prompt_text=lambda prompt: "new@icloud.com",
+    )
+
+    commands.cmd_init(deps, path=path)
+
+    assert 'apple_id = "new@icloud.com"' in path.read_text(encoding="utf-8")

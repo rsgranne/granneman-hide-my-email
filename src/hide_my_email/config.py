@@ -9,6 +9,15 @@ class ConfigError(Exception):
     """Raised when the config file is missing or invalid."""
 
 
+class ConfigNotFound(ConfigError):
+    """Raised specifically when the config file does not exist yet.
+
+    A subtype of ConfigError so callers that only care about "something is
+    wrong" still catch it, while the CLI can single it out to offer first-run
+    setup instead of treating it as a malformed-config error.
+    """
+
+
 @dataclass(frozen=True)
 class Config:
     apple_id: str
@@ -17,10 +26,28 @@ class Config:
     warn_step: int = 50
 
 
+def render_config(apple_id: str) -> str:
+    """Return the text of a fresh config.toml for the given Apple ID."""
+    return (
+        f'apple_id = "{apple_id}"\n'
+        "\n"
+        "# Optional — when to start warning about the 750-alias cap:\n"
+        "# warn_floor = 500   # start warning at this many active aliases\n"
+        "# warn_step  = 50    # warn each time you cross this step at/above the floor\n"
+    )
+
+
+def write_config(apple_id: str, path: Path = DEFAULT_CONFIG_PATH) -> Path:
+    """Write a fresh config.toml (creating parent dirs) and return its path."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(render_config(apple_id), encoding="utf-8")
+    return path
+
+
 def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
     if not path.exists():
-        raise ConfigError(
-            f"No config file at {path}. Create it with: apple_id = \"you@example.com\""
+        raise ConfigNotFound(
+            f"No config file at {path}. Run `hme init` to create one."
         )
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
