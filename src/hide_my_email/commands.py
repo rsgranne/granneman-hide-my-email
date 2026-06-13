@@ -66,7 +66,7 @@ def cmd_rm(config: Config, deps: Deps) -> None:
 
 
 def cmd_new(config: Config, deps: Deps) -> None:
-    note = deps.prompt_text("Enter a note for this alias (e.g. the site name)")
+    note = deps.prompt_text("Enter the site's domain name for this alias (e.g. example.com)")
     if not note:
         return
     with Spinner(("Reaching out to iCloud", "Reserving your new alias", "Cogitating")):
