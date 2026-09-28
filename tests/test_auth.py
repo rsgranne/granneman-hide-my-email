@@ -125,3 +125,10 @@ def test_hme_client_wraps_hidemyemail_service():
 def test_hme_client_raises_autherror_when_unavailable():
     with pytest.raises(auth.AuthError):
         auth.hme_client(FakeApi(unavailable=True))
+
+
+def test_real_pyicloud_service_is_importable():
+    # Every other test injects a fake api_factory, so nothing else exercises
+    # the lazy import in _default_api_factory. pyicloud 2.7.0 imports rich at
+    # load time while listing it only as an optional extra.
+    from pyicloud import PyiCloudService  # noqa: F401

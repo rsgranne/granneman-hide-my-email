@@ -19,6 +19,9 @@ classifiers = [
 dependencies = [
     "pyicloud>=1.0.0",
     "keyring>=24.0.0",
+    # pyicloud 2.7.0 imports rich at load time but only lists it under its
+    # optional [cli] extra, so declare it here until upstream fixes that.
+    "rich>=13.0.0",
 ]
 
 [project.urls]
